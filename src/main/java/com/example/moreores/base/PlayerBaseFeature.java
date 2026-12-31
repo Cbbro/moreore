@@ -81,6 +81,10 @@ public record PlayerBaseFeature(String base, int spacing) implements Feature {
 			}
 		});
 
+		for (BaseGenerator.Pos spot : design.afkSpots(BaseGenerator.styleOf(number).equals("stash") ? 3 : 1)) {
+			AfkPeople.spawn(level, at(floor, spot, rotation), random);
+		}
+
 		return true;
 	}
 

@@ -1,6 +1,18 @@
 package com.example.moreores.test;
 
+import java.util.List;
+
+import com.example.moreores.base.AfkPeople;
+import com.example.moreores.base.BaseGenerator;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -44,6 +56,7 @@ public class BaseGameTest {
 				}
 			}
 
+			helper.assertTrue(!BaseGenerator.design(number).afkSpots(1).isEmpty(), Component.literal(name + " has nowhere for an AFK person"));
 			helper.assertTrue(containers > 0, Component.literal(name + " has no containers"));
 		}
 
@@ -66,6 +79,32 @@ public class BaseGameTest {
 
 		helper.assertTrue(built == 1, Component.literal("Expected 1 base in the square, got " + built));
 		helper.succeed();
+	}
+
+	/** Killing an AFK person drops three filled shulker boxes and their gear. */
+	@GameTest
+	public void afkPersonDropsShulkers(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+		AABB area = new AABB(pos).inflate(6);
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
+		AfkPeople.spawn(level, pos, RandomSource.create(5));
+
+		helper.runAfterDelay(5, () -> {
+			List<Mannequin> people = level.getEntitiesOfClass(Mannequin.class, area);
+			helper.assertTrue(people.size() == 1, Component.literal("Expected one AFK person, got " + people.size()));
+			helper.assertTrue(!people.get(0).getItemBySlot(EquipmentSlot.CHEST).isEmpty(), Component.literal("No armor on AFK person"));
+			people.get(0).kill(level);
+
+			helper.runAfterDelay(2, () -> {
+				long filled = level.getEntitiesOfClass(ItemEntity.class, area).stream()
+						.filter(drop -> !drop.getItem().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+								.equals(ItemContainerContents.EMPTY))
+						.count();
+				helper.assertTrue(filled == 3, Component.literal("Expected 3 filled shulkers, got " + filled));
+				helper.succeed();
+			});
+		});
 	}
 
 	private static Feature feature(ServerLevel level, String name) {

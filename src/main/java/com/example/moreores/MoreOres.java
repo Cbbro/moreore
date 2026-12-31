@@ -2,6 +2,7 @@ package com.example.moreores;
 
 import java.util.function.Predicate;
 
+import com.example.moreores.base.AfkPeople;
 import com.example.moreores.base.PlayerBaseFeature;
 
 import net.minecraft.core.Registry;
@@ -30,6 +31,7 @@ public class MoreOres implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, id("player_base"), PlayerBaseFeature.CODEC);
+		AfkPeople.registerDrops();
 		addBase("spawn_underground");
 		addBase("spawn_stash");
 

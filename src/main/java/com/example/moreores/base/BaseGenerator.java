@@ -1,6 +1,7 @@
 package com.example.moreores.base;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +75,30 @@ public final class BaseGenerator {
 		}
 
 		return g;
+	}
+
+	/** Where AFK people stand: free floor space near the middle. The same base always gives the same spots. */
+	public List<Pos> afkSpots(int count) {
+		List<Pos> free = new ArrayList<>();
+
+		for (Map.Entry<Pos, String> e : blocks.entrySet()) {
+			Pos p = e.getKey();
+			if (p.y() != 1 || !e.getValue().equals("air")) continue;
+			if (!"air".equals(blocks.get(new Pos(p.x(), 2, p.z())))) continue;
+			String below = blocks.get(new Pos(p.x(), 0, p.z()));
+
+			if (below != null && !below.equals("air") && !below.startsWith("water") && !below.startsWith("farmland")) free.add(p);
+		}
+
+		free.sort(Comparator.comparingInt((Pos p) -> Math.abs(p.x()) + Math.abs(p.z())).thenComparingInt(Pos::x).thenComparingInt(Pos::z));
+		List<Pos> spots = new ArrayList<>();
+
+		for (Pos p : free) {
+			boolean apart = spots.stream().allMatch(s -> Math.abs(s.x() - p.x()) + Math.abs(s.z() - p.z()) >= 4);
+			if (apart && spots.size() < count) spots.add(p);
+		}
+
+		return spots;
 	}
 
 	// ---------- helpers ----------

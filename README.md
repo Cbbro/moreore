@@ -21,3 +21,7 @@ bunkers (91-100). About one base every 144x144 blocks plus one vault every 384x3
 Only new chunks get them.
 To look at one (cheats on): `/place feature moreores:base_1` (any number up to 100).
 It builds where you stand.
+
+## AFK people
+Every base has a player-shaped "[AFK]" person (vaults have three). Kill one to get their
+enchanted netherite plus three shulker boxes: God Kit, God Apples and Riches.
