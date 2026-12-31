@@ -524,6 +524,7 @@ public final class BaseGenerator {
 		}
 
 		set(0, 1, -d + 1, "hopper[facing=down]");
+		loot.put(new Pos(0, 1, -d + 1), "spawner");
 		doubleChest(1, 1, -d + 1, "south", "spawner");
 		doubleChest(-2, 1, -d + 1, "south", "spawner");
 		for (int y = 1; y <= range(2, 3); y++) barrel(w - 1, y, 0, "spawner");
