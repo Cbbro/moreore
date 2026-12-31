@@ -120,17 +120,23 @@ public class BaseGameTest {
 		helper.succeed();
 	}
 
-	/** /offend kills whatever is closest. */
+	/** /offend kills the nearest NPC and leaves closer mobs alone. */
 	@GameTest
-	public void offendKillsNearest(GameTestHelper helper) {
+	public void offendKillsNearestNpc(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
 		var pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
 
+		BlockPos npcPos = helper.absolutePos(new BlockPos(5, 2, 3));
+		helper.setBlock(new BlockPos(5, 1, 3), Blocks.STONE);
+		AfkPeople.spawn(level, npcPos, RandomSource.create(9));
+
 		helper.runAfterDelay(2, () -> {
+			Mannequin npc = level.getEntitiesOfClass(Mannequin.class, new AABB(npcPos).inflate(0.5)).get(0);
 			level.getServer().getCommands().performPrefixedCommand(
 					level.getServer().createCommandSourceStack().withLevel(level).withPosition(pig.position()), "offend");
-			helper.assertTrue(!pig.isAlive(), Component.literal("/offend did not kill the pig"));
+			helper.assertTrue(!npc.isAlive(), Component.literal("/offend did not kill the NPC"));
+			helper.assertTrue(pig.isAlive(), Component.literal("/offend killed a mob that is not an NPC"));
 			helper.succeed();
 		});
 	}

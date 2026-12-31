@@ -27,6 +27,6 @@ Every base has a player-shaped person with a random name (vaults have three). Ki
 their enchanted netherite plus 1 to 7 shulker boxes. Chests are sorted and labeled.
 
 ## /offend
-Kills the nearest mob or player (needs cheats/operator) and plays a sound to everyone for up to
+Kills the nearest NPC (needs cheats/operator) and plays a sound to everyone for up to
 30 seconds. To use your own sound, add a resource pack with `assets/moreores/sounds/offend.ogg`
 and a `sounds.json` that replaces `offend`.

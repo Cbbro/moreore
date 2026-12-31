@@ -14,9 +14,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,7 +23,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
-/** /offend kills the nearest mob or player and plays the ban sound to everyone for 30 seconds. */
+/** /offend kills the nearest NPC (the player-shaped AFK people) and plays the ban sound to everyone for 30 seconds. */
 public final class OffendCommand {
 	private static final Identifier SOUND = Identifier.fromNamespaceAndPath(MoreOres.MOD_ID, "offend");
 	private static final int SOUND_TICKS = 30 * 20;
@@ -37,7 +36,7 @@ public final class OffendCommand {
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("offend")
-						// cheats / operators only, since it can kill players
+						// cheats / operators only
 						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.executes(context -> offend(context.getSource()))));
 
@@ -49,16 +48,14 @@ public final class OffendCommand {
 
 	private static int offend(CommandSourceStack source) {
 		Vec3 here = source.getPosition();
-		Entity self = source.getEntity();
-
-		Optional<LivingEntity> target = source.getLevel()
-				.getEntitiesOfClass(LivingEntity.class, new AABB(here, here).inflate(RANGE),
-						e -> e != self && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))
+		
+		Optional<Mannequin> target = source.getLevel()
+				.getEntitiesOfClass(Mannequin.class, new AABB(here, here).inflate(RANGE), LivingEntity::isAlive)
 				.stream()
-				.min(Comparator.comparingDouble((LivingEntity e) -> e.distanceToSqr(here)));
+				.min(Comparator.comparingDouble((Mannequin e) -> e.distanceToSqr(here)));
 
 		if (target.isEmpty()) {
-			source.sendFailure(Component.literal("Nobody nearby to ban"));
+			source.sendFailure(Component.literal("No NPC nearby to ban"));
 			return 0;
 		}
 
