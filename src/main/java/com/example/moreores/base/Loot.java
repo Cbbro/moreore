@@ -69,15 +69,16 @@ public final class Loot {
 	public static void fill(ServerLevel level, RandomizableContainerBlockEntity container, String table, RandomSource random) {
 		List<ItemStack> items = tidy(roll(level, "chests/" + table, Vec3.atCenterOf(container.getBlockPos()), random));
 
-		for (int slot = 0; slot < Math.min(items.size(), container.getContainerSize()); slot++) {
-			container.setItem(slot, items.get(slot));
-		}
-
+		// label first: applying components also resets the inventory
 		String label = LABELS.get(table);
 
 		if (label != null) {
 			container.applyComponents(DataComponentMap.builder().set(DataComponents.CUSTOM_NAME, Component.literal(label)).build(),
 					DataComponentPatch.EMPTY);
+		}
+
+		for (int slot = 0; slot < Math.min(items.size(), container.getContainerSize()); slot++) {
+			container.setItem(slot, items.get(slot));
 		}
 	}
 }
