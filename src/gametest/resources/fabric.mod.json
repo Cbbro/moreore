@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "moreores-test",
+  "version": "1.0.0",
+  "name": "More Ores tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.example.moreores.test.BaseGameTest"
+    ]
+  }
+}

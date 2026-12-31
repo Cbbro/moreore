@@ -2,6 +2,8 @@ package com.example.moreores;
 
 import java.util.function.Predicate;
 
+import com.example.moreores.base.PlayerBaseFeature;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +29,11 @@ public class MoreOres implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, id("player_base"), PlayerBaseFeature.CODEC);
+		addBase("base_underground");
+		addBase("base_stash");
+		addBase("base_cabin");
+
 		Block stoneOre = register("ender_pearl_ore", Blocks.IRON_ORE);
 		Block deepslateOre = register("deepslate_ender_pearl_ore", Blocks.DEEPSLATE_IRON_ORE);
 
@@ -60,6 +67,14 @@ public class MoreOres implements ModInitializer {
 		BiomeModifications.addFeature(
 				biomes,
 				GenerationStep.Decoration.UNDERGROUND_ORES,
+				ResourceKey.create(Registries.PLACED_FEATURE, id(name)));
+	}
+
+	// Last generation step, so ores and trees don't punch holes in the walls.
+	private static void addBase(String name) {
+		BiomeModifications.addFeature(
+				BiomeSelectors.foundInOverworld(),
+				GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
 				ResourceKey.create(Registries.PLACED_FEATURE, id(name)));
 	}
 
