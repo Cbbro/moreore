@@ -23,5 +23,5 @@ To look at one (cheats on): `/place feature moreores:base_1` (any number up to 1
 It builds where you stand.
 
 ## AFK people
-Every base has a player-shaped "[AFK]" person (vaults have three). Kill one to get their
-enchanted netherite plus three shulker boxes: God Kit, God Apples and Riches.
+Every base has a player-shaped person with a random name (vaults have three). Kill one to get
+their enchanted netherite plus 1 to 7 shulker boxes. Chests are sorted and labeled.

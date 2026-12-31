@@ -4,15 +4,18 @@ import java.util.List;
 
 import com.example.moreores.base.AfkPeople;
 import com.example.moreores.base.BaseGenerator;
+import com.example.moreores.base.Loot;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -50,8 +53,6 @@ public class BaseGameTest {
 			for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-22, -8, -22), origin.offset(22, 20, 22))) {
 				if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container) {
 					containers++;
-					helper.assertTrue(container.getLootTable() != null, Component.literal(name + ": container without loot table"));
-					container.unpackLootTable(null);
 					helper.assertTrue(!container.isEmpty(), Component.literal(name + ": empty container at " + pos));
 				}
 			}
@@ -101,10 +102,21 @@ public class BaseGameTest {
 						.filter(drop -> !drop.getItem().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
 								.equals(ItemContainerContents.EMPTY))
 						.count();
-				helper.assertTrue(filled == 3, Component.literal("Expected 3 filled shulkers, got " + filled));
+				helper.assertTrue(filled >= 1 && filled <= 7, Component.literal("Expected 1 to 7 filled shulkers, got " + filled));
 				helper.succeed();
 			});
 		});
+	}
+
+	/** A broken loot table would only show up as missing items, so roll every one. */
+	@GameTest
+	public void everyLootTableGivesItems(GameTestHelper helper) {
+		for (String table : List.of("afk/apples", "afk/blocks", "afk/end", "afk/gear", "afk/pvp", "afk/redstone", "afk/riches", "afk/worn", "chests/farm", "chests/jackpot", "chests/library", "chests/mine", "chests/spawner", "chests/starter", "chests/stash_blocks", "chests/stash_end", "chests/stash_food", "chests/stash_gear", "chests/stash_redstone", "chests/stash_valuables")) {
+			List<ItemStack> items = Loot.roll(helper.getLevel(), table, Vec3.ZERO, RandomSource.create(3));
+			helper.assertTrue(!items.isEmpty(), Component.literal("No items from " + table));
+		}
+
+		helper.succeed();
 	}
 
 	private static Feature feature(ServerLevel level, String name) {
