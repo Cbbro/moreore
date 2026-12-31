@@ -8,6 +8,7 @@ import com.example.moreores.base.Loot;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -117,6 +118,21 @@ public class BaseGameTest {
 		}
 
 		helper.succeed();
+	}
+
+	/** /offend kills whatever is closest. */
+	@GameTest
+	public void offendKillsNearest(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
+		var pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
+
+		helper.runAfterDelay(2, () -> {
+			level.getServer().getCommands().performPrefixedCommand(
+					level.getServer().createCommandSourceStack().withLevel(level).withPosition(pig.position()), "offend");
+			helper.assertTrue(!pig.isAlive(), Component.literal("/offend did not kill the pig"));
+			helper.succeed();
+		});
 	}
 
 	private static Feature feature(ServerLevel level, String name) {

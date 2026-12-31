@@ -32,6 +32,7 @@ public class MoreOres implements ModInitializer {
 	public void onInitialize() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, id("player_base"), PlayerBaseFeature.CODEC);
 		AfkPeople.registerDrops();
+		OffendCommand.register();
 		addBase("spawn_underground");
 		addBase("spawn_stash");
 

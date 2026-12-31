@@ -1,0 +1,5 @@
+{
+  "offend": {
+    "sounds": [{ "name": "minecraft:entity.ender_dragon.growl", "type": "event" }]
+  }
+}
