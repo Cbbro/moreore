@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -29,9 +28,7 @@ public class BaseGameTest {
 				for (int dz = -2; dz <= 2; dz++) level.getChunk((x >> 4) + dx, (z >> 4) + dz);
 			}
 
-			boolean cabin = number > 20 && number <= 36;
-			int y = cabin ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : start.getY() + 40;
-			BlockPos origin = new BlockPos(x, y, z);
+			BlockPos origin = new BlockPos(x, start.getY() + 40, z);
 			String name = "base_" + number;
 
 			helper.assertTrue(feature(level, name).place(level, level.getChunkSource().getGenerator(), RandomSource.create(number), origin),

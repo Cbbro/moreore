@@ -23,13 +23,12 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
  * Builds one of the numbered bases.
  *
- * @param base a design number ("1" to "100"), or a group: "stash", "cabin" or "underground"
+ * @param base a design number ("1" to "100"), or a group: "stash" or "underground"
  * @param spacing if above 0, only one chunk in each spacing x spacing square gets a base
  */
 public record PlayerBaseFeature(String base, int spacing) implements Feature {
@@ -50,11 +49,9 @@ public record PlayerBaseFeature(String base, int spacing) implements Feature {
 		int number = Character.isDigit(base.charAt(0))
 				? Integer.parseInt(base)
 				: BaseGenerator.pickNumber(base, new Random(random.nextLong()));
-		boolean surface = BaseGenerator.styleOf(number).equals("cabin");
-		BlockPos floor = surface ? origin.below() : origin;
+		BlockPos floor = origin;
 
 		if (floor.getY() - 8 <= level.getMinY()) return false;
-		if (surface && !isFlatLand(level, origin)) return false;
 
 		BaseGenerator design = BaseGenerator.design(number);
 		Rotation rotation = Rotation.values()[random.nextInt(Rotation.values().length)];
@@ -108,18 +105,5 @@ public record PlayerBaseFeature(String base, int spacing) implements Feature {
 		} catch (CommandSyntaxException e) {
 			throw new IllegalStateException("Bad block in base design: " + state, e);
 		}
-	}
-
-	/** Cabins only go on fairly level ground that is not water. */
-	private static boolean isFlatLand(WorldGenLevel level, BlockPos origin) {
-		for (int dx = -5; dx <= 5; dx += 5) {
-			for (int dz = -5; dz <= 5; dz += 5) {
-				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX() + dx, origin.getZ() + dz);
-				if (Math.abs(y - origin.getY()) > 2) return false;
-				if (!level.getFluidState(new BlockPos(origin.getX() + dx, y - 1, origin.getZ() + dz)).isEmpty()) return false;
-			}
-		}
-
-		return true;
 	}
 }

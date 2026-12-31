@@ -11,7 +11,7 @@ import java.util.Random;
  * Plain Java (no Minecraft classes), so designs can be previewed outside the game.
  */
 public final class BaseGenerator {
-	public static final List<String> UNDERGROUND = List.of("starter", "farm", "mine", "library", "spawner", "bunker");
+	public static final List<String> UNDERGROUND = List.of("cabin", "starter", "farm", "mine", "library", "spawner", "bunker");
 
 	public record Pos(int x, int y, int z) { }
 
@@ -297,7 +297,19 @@ public final class BaseGenerator {
 		int d = range(3, 4);
 		int h = range(4, 5);
 
-		fill(-w - 1, 1, -d - 3, w + 1, h + d + 2, d + 1, "air");
+		// a hollowed-out cavern to hide the house in
+		String[] rock = {"stone", "stone", "cobblestone", "andesite", "tuff"};
+		String[] ground = {"moss_block", "moss_block", "stone", "coarse_dirt"};
+		int cw = w + 3;
+		int front = -d - 4;
+		int back = d + 3;
+		int high = h + d + 4;
+		room(-cw, 0, front, cw, high, back, rock, ground, rock);
+
+		for (int x : new int[] {-cw + 2, cw - 2}) {
+			for (int z : new int[] {front + 2, back - 2}) set(x, high - 1, z, "lantern[hanging=true]");
+		}
+
 		fill(-w, -3, -d, w, -1, d, "cobblestone", "cobblestone", "mossy_cobblestone");
 		room(-w, 0, -d, w, h, d, new String[] {wood + "_planks"}, new String[] {roof + "_planks"}, new String[] {wood + "_planks"});
 
