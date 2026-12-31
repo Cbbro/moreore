@@ -1,10 +1,12 @@
 package com.example.moreores.base;
 
 import java.util.Map;
+import java.util.Random;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -24,10 +26,17 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
-/** Builds one randomly designed base. */
-public record PlayerBaseFeature(String base) implements Feature {
-	public static final MapCodec<PlayerBaseFeature> CODEC =
-			Codec.STRING.fieldOf("base").xmap(PlayerBaseFeature::new, PlayerBaseFeature::base);
+/**
+ * Builds one of the numbered bases.
+ *
+ * @param base a design number ("1" to "100"), or a group: "stash", "cabin" or "underground"
+ * @param spacing if above 0, only one chunk in each spacing x spacing square gets a base
+ */
+public record PlayerBaseFeature(String base, int spacing) implements Feature {
+	public static final MapCodec<PlayerBaseFeature> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			Codec.STRING.fieldOf("base").forGetter(PlayerBaseFeature::base),
+			Codec.INT.optionalFieldOf("spacing", 0).forGetter(PlayerBaseFeature::spacing)
+	).apply(i, PlayerBaseFeature::new));
 
 	@Override
 	public MapCodec<PlayerBaseFeature> codec() {
@@ -36,16 +45,18 @@ public record PlayerBaseFeature(String base) implements Feature {
 
 	@Override
 	public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
-		boolean surface = base.equals("cabin");
+		if (spacing > 0 && !isChosenChunk(level.getSeed(), origin)) return false;
+
+		int number = Character.isDigit(base.charAt(0))
+				? Integer.parseInt(base)
+				: BaseGenerator.pickNumber(base, new Random(random.nextLong()));
+		boolean surface = BaseGenerator.styleOf(number).equals("cabin");
 		BlockPos floor = surface ? origin.below() : origin;
 
 		if (floor.getY() - 8 <= level.getMinY()) return false;
 		if (surface && !isFlatLand(level, origin)) return false;
 
-		String kind = base.equals("underground")
-				? BaseGenerator.UNDERGROUND.get(random.nextInt(BaseGenerator.UNDERGROUND.size()))
-				: base;
-		BaseGenerator design = BaseGenerator.generate(kind, random.nextLong());
+		BaseGenerator design = BaseGenerator.design(number);
 		Rotation rotation = Rotation.values()[random.nextInt(Rotation.values().length)];
 
 		for (Map.Entry<BaseGenerator.Pos, String> entry : design.blocks.entrySet()) {
@@ -74,6 +85,17 @@ public record PlayerBaseFeature(String base) implements Feature {
 		});
 
 		return true;
+	}
+
+	/** Picks one chunk per grid square, so bases are evenly spread and never bunch up. */
+	private boolean isChosenChunk(long seed, BlockPos origin) {
+		int chunkX = origin.getX() >> 4;
+		int chunkZ = origin.getZ() >> 4;
+		int cellX = Math.floorDiv(chunkX, spacing);
+		int cellZ = Math.floorDiv(chunkZ, spacing);
+		Random pick = new Random(seed ^ cellX * 341873128712L ^ cellZ * 132897987541L ^ base.hashCode());
+
+		return chunkX == cellX * spacing + pick.nextInt(spacing) && chunkZ == cellZ * spacing + pick.nextInt(spacing);
 	}
 
 	private static BlockPos at(BlockPos floor, BaseGenerator.Pos p, Rotation rotation) {

@@ -30,9 +30,9 @@ public class MoreOres implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, id("player_base"), PlayerBaseFeature.CODEC);
-		addBase("base_underground");
-		addBase("base_stash");
-		addBase("base_cabin");
+		addBase("spawn_underground");
+		addBase("spawn_stash");
+		addBase("spawn_cabin");
 
 		Block stoneOre = register("ender_pearl_ore", Blocks.IRON_ORE);
 		Block deepslateOre = register("deepslate_ender_pearl_ore", Blocks.DEEPSLATE_IRON_ORE);

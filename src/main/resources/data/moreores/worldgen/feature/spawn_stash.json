@@ -1,0 +1,5 @@
+{
+  "type": "moreores:player_base",
+  "base": "stash",
+  "spacing": 24
+}

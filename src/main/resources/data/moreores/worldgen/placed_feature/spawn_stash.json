@@ -1,0 +1,26 @@
+{
+  "feature": "moreores:spawn_stash",
+  "placement": [
+    {
+      "type": "minecraft:offset",
+      "x": 8,
+      "y": 0,
+      "z": 8
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": -45
+        },
+        "max_inclusive": {
+          "absolute": -5
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

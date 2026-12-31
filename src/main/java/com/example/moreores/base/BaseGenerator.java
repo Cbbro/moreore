@@ -15,6 +15,39 @@ public final class BaseGenerator {
 
 	public record Pos(int x, int y, int z) { }
 
+	/** How many numbered designs there are of each style. Numbers run 1 to 100 in this order. */
+	private static final String[] STYLES = {"stash", "cabin", "starter", "farm", "mine", "library", "spawner", "bunker"};
+	private static final int[] COUNTS = {20, 16, 12, 11, 10, 11, 10, 10};
+	public static final int DESIGNS = 100;
+
+	public static String styleOf(int number) {
+		int last = 0;
+
+		for (int i = 0; i < STYLES.length; i++) {
+			last += COUNTS[i];
+			if (number >= 1 && number <= last) return STYLES[i];
+		}
+
+		throw new IllegalArgumentException("No base number " + number);
+	}
+
+	/** The same number always gives exactly the same base. */
+	public static BaseGenerator design(int number) {
+		return generate(styleOf(number), number * 7919L);
+	}
+
+	/** A random design number from "stash", "cabin" or "underground". */
+	public static int pickNumber(String group, Random random) {
+		List<Integer> numbers = new ArrayList<>();
+
+		for (int n = 1; n <= DESIGNS; n++) {
+			String style = styleOf(n);
+			if (group.equals("underground") ? UNDERGROUND.contains(style) : style.equals(group)) numbers.add(n);
+		}
+
+		return numbers.get(random.nextInt(numbers.size()));
+	}
+
 	public final Map<Pos, String> blocks = new LinkedHashMap<>();
 	public final Map<Pos, String> loot = new LinkedHashMap<>();
 	public final Map<Pos, String> spawners = new LinkedHashMap<>();
@@ -264,7 +297,7 @@ public final class BaseGenerator {
 		int d = range(3, 4);
 		int h = range(4, 5);
 
-		fill(-w - 1, 1, -d - 1, w + 1, h + d + 2, d + 1, "air");
+		fill(-w - 1, 1, -d - 3, w + 1, h + d + 2, d + 1, "air");
 		fill(-w, -3, -d, w, -1, d, "cobblestone", "cobblestone", "mossy_cobblestone");
 		room(-w, 0, -d, w, h, d, new String[] {wood + "_planks"}, new String[] {roof + "_planks"}, new String[] {wood + "_planks"});
 
@@ -278,20 +311,54 @@ public final class BaseGenerator {
 		set(0, 1, -d, wood + "_door[facing=south,half=lower]");
 		set(0, 2, -d, wood + "_door[facing=south,half=upper]");
 
-		// pitched roof
-		for (int i = 0; i <= d + 1; i++) {
-			for (int x = -w - 1; x <= w + 1; x++) {
-				set(x, h + i, -d - 1 + i, roof + "_stairs[facing=south]");
-				set(x, h + i, d + 1 - i, roof + "_stairs[facing=north]");
+		if (chance(0.35)) {
+			// flat lookout roof with a fence around it
+			for (int x = -w; x <= w; x++) {
+				set(x, h + 1, -d, wood + "_fence");
+				set(x, h + 1, d, wood + "_fence");
 			}
 
-			for (int z = -d + i; z <= d - i; z++) {
-				set(-w, h + i, z, wood + "_planks");
-				set(w, h + i, z, wood + "_planks");
+			for (int z = -d; z <= d; z++) {
+				set(-w, h + 1, z, wood + "_fence");
+				set(w, h + 1, z, wood + "_fence");
 			}
+
+			for (int x : new int[] {-w, w}) {
+				for (int z : new int[] {-d, d}) set(x, h + 2, z, "lantern");
+			}
+
+			if (chance(0.6)) room(-1, h, -1, 1, h + 4, 1, new String[] {"cobblestone"}, new String[] {wood + "_planks"}, new String[] {roof + "_planks"});
+		} else {
+			// pitched roof
+			for (int i = 0; i <= d + 1; i++) {
+				for (int x = -w - 1; x <= w + 1; x++) {
+					set(x, h + i, -d - 1 + i, roof + "_stairs[facing=south]");
+					set(x, h + i, d + 1 - i, roof + "_stairs[facing=north]");
+				}
+
+				for (int z = -d + i; z <= d - i; z++) {
+					set(-w, h + i, z, wood + "_planks");
+					set(w, h + i, z, wood + "_planks");
+				}
+			}
+
+			fill(-w - 1, h + d + 1, 0, w + 1, h + d + 1, 0, roof + "_slab");
 		}
 
-		fill(-w - 1, h + d + 1, 0, w + 1, h + d + 1, 0, roof + "_slab");
+		if (chance(0.5)) {
+			// front porch
+			fill(-2, 0, -d - 3, 2, 0, -d - 1, wood + "_planks");
+			fill(-2, 3, -d - 3, 2, 3, -d - 1, roof + "_slab");
+
+			for (int x : new int[] {-2, 2}) fill(x, 1, -d - 3, x, 2, -d - 3, wood + "_fence");
+		}
+
+		if (chance(0.5)) {
+			String brick = pick("bricks", "stone_bricks", "cobblestone", "mud_bricks");
+			int cx = chance(0.5) ? w + 1 : -w - 1;
+			fill(cx, 0, 1, cx, h + 3, 1, brick);
+		}
+
 		set(0, h - 1, 0, "lantern[hanging=true]");
 		bed(-w + 1, 1, 0);
 		set(w - 1, 1, d - 1, "crafting_table");
@@ -343,15 +410,18 @@ public final class BaseGenerator {
 
 	private void mine() {
 		String frame = pick("oak", "spruce", "dark_oak");
-		room(-4, 0, -4, 4, 4, 4, new String[] {"stone", "cobblestone", "andesite"}, new String[] {frame + "_planks"}, new String[] {"stone"});
+		String rock = pick("stone", "deepslate", "tuff", "andesite", "granite");
+		String rubble = rock.equals("deepslate") ? "cobbled_deepslate" : "cobblestone";
+		int high = range(4, 5);
+		room(-4, 0, -4, 4, high, 4, new String[] {rock, rock, rubble}, new String[] {frame + "_planks"}, new String[] {rock});
 		set(-3, 1, -3, "blast_furnace[facing=south]");
 		set(-2, 1, -3, "stonecutter[facing=south]");
 		set(3, 1, -3, "crafting_table");
 		barrel(3, 1, 3, "mine");
 		barrel(3, 2, 3, "mine");
 		doubleChest(-3, 1, 3, "north", "mine");
-		set(0, 3, 0, "lantern[hanging=true]");
-		set(0, 4, 0, frame + "_planks");
+		set(0, high - 1, 0, "lantern[hanging=true]");
+		set(0, high, 0, frame + "_planks");
 		int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
 		for (int[] dir : dirs) {
@@ -363,7 +433,7 @@ public final class BaseGenerator {
 			for (int i = 4; i <= 4 + len; i++) {
 				int x = dir[0] * i;
 				int z = dir[1] * i;
-				set(x, 0, z, chance(0.7) ? "stone" : frame + "_planks");
+				set(x, 0, z, chance(0.7) ? rock : frame + "_planks");
 				fill(x, 1, z, x, 2, z, "air");
 
 				if (i % 4 == 0) {
@@ -414,19 +484,41 @@ public final class BaseGenerator {
 	}
 
 	private void spawnerDen() {
-		int w = range(4, 6);
-		String[] walls = {"cobblestone", "cobblestone", "mossy_cobblestone", pick("stone_bricks", "cracked_stone_bricks")};
-		room(-w, 0, -w, w, 5, w, walls, walls, walls);
+		int w = range(4, 7);
+		int d = range(4, 7);
+		int h = range(4, 6);
+		String[][] themes = {
+				{"cobblestone", "mossy_cobblestone"}, {"cobbled_deepslate", "deepslate_bricks"}, {"nether_bricks", "red_nether_bricks"},
+				{"sandstone", "cut_sandstone"}, {"stone_bricks", "cracked_stone_bricks"}, {"tuff_bricks", "polished_tuff"}
+		};
+		String[] theme = themes[r.nextInt(themes.length)];
+		String[] walls = {theme[0], theme[0], theme[1]};
+		room(-w, 0, -d, w, h, d, walls, walls, walls);
+
+		if (chance(0.5)) {
+			// support pillars
+			for (int x : new int[] {-w + 2, w - 2}) {
+				for (int z : new int[] {-d + 3, d - 2}) fill(x, 1, z, x, h - 1, z, theme[1]);
+			}
+		}
+
 		set(0, 1, 2, "spawner");
 		spawners.put(new Pos(0, 1, 2), pick("skeleton", "zombie", "spider"));
-		fill(-1, 1, 1, 1, 1, 1, "iron_bars");
-		set(0, 1, -w + 1, "hopper[facing=down]");
-		doubleChest(1, 1, -w + 1, "south", "spawner");
-		doubleChest(-2, 1, -w + 1, "south", "spawner");
+
+		if (chance(0.5)) {
+			fill(-1, 1, 1, 1, 1, 1, "iron_bars");
+		} else {
+			fill(-2, 0, 0, 2, 0, 0, "water");
+		}
+
+		set(0, 1, -d + 1, "hopper[facing=down]");
+		doubleChest(1, 1, -d + 1, "south", "spawner");
+		doubleChest(-2, 1, -d + 1, "south", "spawner");
 		for (int y = 1; y <= range(2, 3); y++) barrel(w - 1, y, 0, "spawner");
 		if (chance(0.4)) chest(-w + 1, 1, 0, "east", "stash_gear");
 		set(-w + 1, 3, -1, "wall_torch[facing=east]");
-		set(w - 1, 4, -1, "wall_torch[facing=west]");
+		set(w - 1, 3, -1, "wall_torch[facing=west]");
+		if (chance(0.5)) set(0, h - 1, -1, pick("lantern", "soul_lantern") + "[hanging=true]");
 	}
 
 	private void bunker() {
