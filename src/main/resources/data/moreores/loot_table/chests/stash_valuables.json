@@ -137,6 +137,21 @@
           "type": "minecraft:item",
           "name": "minecraft:totem_of_undying",
           "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:wind_charge",
+          "weight": 10,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 32
+              }
+            }
+          ]
         }
       ]
     },

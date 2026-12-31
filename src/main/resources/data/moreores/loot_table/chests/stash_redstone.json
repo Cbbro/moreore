@@ -159,19 +159,6 @@
           ]
         }
       ]
-    },
-    {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 3,
-        "max": 7
-      },
-      "entries": [
-        {
-          "type": "minecraft:loot_table",
-          "value": "moreores:chests/jackpot"
-        }
-      ]
     }
   ],
   "random_sequence": "moreores:chests/stash_redstone"

@@ -11,15 +11,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -72,8 +70,11 @@ public record PlayerBaseFeature(String base, int spacing) implements Feature {
 			}
 		}
 
-		design.loot.forEach((p, table) -> RandomizableContainer.setBlockEntityLootTable(level, random, at(floor, p, rotation),
-				ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("moreores", "chests/" + table))));
+		design.loot.forEach((p, table) -> {
+			if (level.getBlockEntity(at(floor, p, rotation)) instanceof RandomizableContainerBlockEntity container) {
+				Loot.fill(level.getLevel(), container, table, random);
+			}
+		});
 
 		design.spawners.forEach((p, mob) -> {
 			if (level.getBlockEntity(at(floor, p, rotation)) instanceof SpawnerBlockEntity spawner) {

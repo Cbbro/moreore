@@ -197,7 +197,9 @@ public final class BaseGenerator {
 		fill(-2, 0, -len + 1, 2, 0, len - 1, aisle);
 
 		// stepped rows of double chests
-		String[] themesLoot = {"stash_valuables", "stash_blocks", "stash_gear", "stash_food", "stash_redstone", "stash_end"};
+		// left wall: valuables, gear, end loot. right wall: blocks, food, redstone
+		String[][] sections = {{"stash_valuables", "stash_gear", "stash_end"}, {"stash_blocks", "stash_food", "stash_redstone"}};
+		int columns = (2 * len - 8) / 3 + 1;
 
 		for (int side : new int[] {-1, 1}) {
 			String facing = side < 0 ? "east" : "west";
@@ -207,7 +209,9 @@ public final class BaseGenerator {
 				fill(x, 1, -len + 4, x, 1 + tier, len - 3, floor);
 
 				for (int z = -len + 4; z <= len - 4; z += 3) {
-					doubleChest(x, 2 + tier, z, facing, themesLoot[r.nextInt(themesLoot.length)]);
+					r.nextInt(6); // keeps the 100 designs the same as before
+					int column = (z - (-len + 4)) / 3;
+					doubleChest(x, 2 + tier, z, facing, sections[side < 0 ? 0 : 1][column * 3 / columns]);
 				}
 			}
 
