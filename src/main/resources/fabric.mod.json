@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "moreores",
+  "version": "${version}",
+  "name": "More Ores",
+  "description": "10x more common ores, 3x bigger veins, and Ender Pearl Ore.",
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.moreores.MoreOres"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
