@@ -3,7 +3,7 @@
   "id": "moreores",
   "version": "${version}",
   "name": "More Ores",
-  "description": "10x more common ores, 3x bigger veins, and Ender Pearl Ore.",
+  "description": "Buffed ores (not coal, copper, lapis or redstone), Ender Pearl Ore and Blaze Rod Ore.",
   "license": "CC0-1.0",
   "environment": "*",
   "entrypoints": {

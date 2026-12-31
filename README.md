@@ -11,3 +11,5 @@ The Actions tab builds it; download the "Artifacts" zip.
 ## Install
 Install Fabric Loader 0.20.1+ for 26.3, then put Fabric API and the mod jar in `mods`.
 Make a NEW world (or explore new chunks). Existing chunks do not change.
+
+Coal, copper, lapis and redstone generate as normal. Blaze Rod Ore spawns in the Nether.

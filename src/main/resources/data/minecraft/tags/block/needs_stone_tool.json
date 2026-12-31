@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "moreores:ender_pearl_ore",
-    "moreores:deepslate_ender_pearl_ore"
+    "moreores:deepslate_ender_pearl_ore",
+    "moreores:blaze_rod_ore"
   ]
 }

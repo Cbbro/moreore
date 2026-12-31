@@ -1,5 +1,7 @@
 package com.example.moreores;
 
+import java.util.function.Predicate;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 
@@ -27,17 +30,22 @@ public class MoreOres implements ModInitializer {
 		Block stoneOre = register("ender_pearl_ore", Blocks.IRON_ORE);
 		Block deepslateOre = register("deepslate_ender_pearl_ore", Blocks.DEEPSLATE_IRON_ORE);
 
+		Block blazeOre = register("blaze_rod_ore", Blocks.NETHER_QUARTZ_ORE);
+
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register((tab) -> {
 			tab.accept(stoneOre.asItem());
 			tab.accept(deepslateOre.asItem());
+			tab.accept(blazeOre.asItem());
 		});
 
-		addOre("ore_ender_pearl_upper");
-		addOre("ore_ender_pearl_middle");
-		addOre("ore_ender_pearl_small");
+		addOre(BiomeSelectors.foundInOverworld(), "ore_ender_pearl_upper");
+		addOre(BiomeSelectors.foundInOverworld(), "ore_ender_pearl_middle");
+		addOre(BiomeSelectors.foundInOverworld(), "ore_ender_pearl_small");
+		addOre(BiomeSelectors.foundInTheNether(), "ore_blaze_rod");
+		addOre(BiomeSelectors.foundInTheNether(), "ore_blaze_rod_small");
 	}
 
-	// Copies hardness, sounds and tool requirement from the matching iron ore.
+	// Copies hardness, sounds and tool requirement from a vanilla ore.
 	private static Block register(String name, Block copyFrom) {
 		BlockItemId id = BlockItemId.create(id(name), id(name));
 		Block block = new Block(BlockBehaviour.Properties.ofFullCopy(copyFrom).setId(id.block()));
@@ -48,9 +56,9 @@ public class MoreOres implements ModInitializer {
 		return block;
 	}
 
-	private static void addOre(String name) {
+	private static void addOre(Predicate<BiomeSelectionContext> biomes, String name) {
 		BiomeModifications.addFeature(
-				BiomeSelectors.foundInOverworld(),
+				biomes,
 				GenerationStep.Decoration.UNDERGROUND_ORES,
 				ResourceKey.create(Registries.PLACED_FEATURE, id(name)));
 	}
